@@ -42,5 +42,31 @@ app.get('/chamados/:id', async (req, res) => {
   res.json(rows[0]);
 });
 
+app.patch('/chamados/:id', async (req, res) =>{
+  const { status, prioridade, categoria, tecnico_id } = req.body ?? {};
+
+  if(!status && !prioridade && !categoria && !tecnico_id){
+    return res.status(400).json ({ erro: 'Informe status, prioridade, categoria ou tecnico_id '});
+  }
+
+  const{ rows } = await db.query(
+    `UPDATE chamados
+      SET STATUS = COALESCE($1, status),
+        prioridade = COALESCE($2, prioridade),
+        categoria = COALESCE($3, categoria),
+        tecnico_id = COALESCE($4, tecnico_id),
+        atualizado_em = now()
+      WHERE id = $5
+      RETURNING *`,
+    [status, prioridade, categoria, tecnico_id, req.params.id]
+  );
+
+  if (rows.length === 0){
+    return res.status(404).json({ erro: 'Chamado não encontrado'});
+  }
+
+  res.json(rows[0])
+});
+
 const port = process.env.PORT || 3000;
 app.listen(port, () => console.log(`API em http://localhost:${port}`));
