@@ -39,7 +39,12 @@ app.get('/chamados/:id', async (req, res) => {
     return res.status(404).json({ erro: 'Chamado não encontrado' });
   }
 
-  res.json(rows[0]);
+  const comentarios = await db.query(
+    'SELECT * FROM comentarios WHERE chamado_id = $1 ORDER BY id',
+    [req.params.id]
+  );
+
+  res.json({ ...rows[0], comentarios: comentarios.rows });
 });
 
 app.patch('/chamados/:id', async (req, res) => {
