@@ -27,5 +27,20 @@ app.post('/chamados', async (req, res) => {
   res.status(201).json(rows[0]);
 });
 
+app.get('/chamados', async (req, res) => {
+  const { rows } = await db.query('SELECT * FROM chamados ORDER BY id DESC');
+  res.json(rows);
+});
+
+app.get('/chamados/:id', async (req, res) => {
+  const { rows } = await db.query('SELECT * FROM chamados WHERE id = $1', [req.params.id]);
+
+  if (rows.length === 0) {
+    return res.status(404).json({ erro: 'Chamado não encontrado' });
+  }
+
+  res.json(rows[0]);
+});
+
 const port = process.env.PORT || 3000;
 app.listen(port, () => console.log(`API em http://localhost:${port}`));
